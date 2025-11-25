@@ -1,0 +1,53 @@
+{
+  "name": "redx-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "nx": "nx",
+    "build:core": "nx build redx-core",
+    "build:ha": "nx build redx-ha",
+    "build": "nx run-many -t build",
+    "start:example": "nx serve example-runtime",
+    "commitlint": "commitlint --edit $1",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@nestjs/common": "^10.0.0",
+    "@nestjs/core": "^10.0.0",
+    "reflect-metadata": "^0.1.13",
+    "rxjs": "^7.8.0"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.1.0",
+    "@commitlint/config-conventional": "^20.0.0",
+    "@commitlint/config-nx-scopes": "^20.0.0",
+    "@eslint/js": "^9.39.1",
+    "@nx/eslint": "^22.1.1",
+    "@nx/js": "^22.1.1",
+    "@nx/vitest": "^22.1.1",
+    "@nx/vite": "^22.1.1",
+    "eslint": "^9.39.1",
+    "eslint-import-resolver-typescript": "^4.4.4",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-simple-import-sort": "^12.1.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.7",
+    "nx": "^22.1.1",
+    "prettier": "^3.4.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.48.0",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^2.1.4"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "prettier --cache --write",
+      "sh -c 'pnpm nx run-many -t lint --fix'"
+    ],
+    "*.{json,md}": [
+      "prettier --cache --write"
+    ]
+  }
+}

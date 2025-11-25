@@ -1,0 +1,56 @@
+{
+  "name": "example-runtime",
+  "version": "0.0.0",
+  "private": true,
+  "nx": {
+    "name": "example-runtime",
+    "projectType": "application",
+    "sourceRoot": "apps/example-runtime/src",
+    "targets": {
+      "build": {
+        "executor": "@nx/js:tsc",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "options": {
+          "main": "apps/example-runtime/src/main.ts",
+          "outputPath": "dist/apps/example-runtime",
+          "tsConfig": "apps/example-runtime/tsconfig.app.json"
+        }
+      },
+      "lint": {
+        "executor": "@nx/eslint:lint",
+        "outputs": [
+          "{options.outputFile}"
+        ],
+        "options": {
+          "lintFilePatterns": [
+            "apps/example-runtime/**/*.ts"
+          ]
+        }
+      },
+      "test": {
+        "executor": "@nx/vitest:test",
+        "outputs": [
+          "{options.reportsDirectory}"
+        ],
+        "options": {
+          "passWithNoTests": true,
+          "tsConfig": "apps/example-runtime/tsconfig.app.json",
+          "config": "apps/example-runtime/vitest.config.ts",
+          "reportsDirectory": "coverage/example-runtime"
+        }
+      },
+      "serve": {
+        "executor": "nx:run-commands",
+        "dependsOn": [
+          "build"
+        ],
+        "options": {
+          "command": "node dist/apps/example-runtime/main.js"
+        }
+      }
+    },
+    "tags": []
+  }
+}

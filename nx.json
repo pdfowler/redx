@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "npmScope": "redx",
+  "targetDefaults": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["{options.outputPath}"]
+    }
+  },
+  "affected": {
+    "defaultBase": "main"
+  }
+}

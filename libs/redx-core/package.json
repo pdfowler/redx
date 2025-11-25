@@ -1,0 +1,47 @@
+{
+  "name": "@redxdev/core",
+  "version": "0.0.0",
+  "private": true,
+  "nx": {
+    "name": "redx-core",
+    "projectType": "library",
+    "sourceRoot": "libs/redx-core/src",
+    "targets": {
+      "build": {
+        "executor": "@nx/js:tsc",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "options": {
+          "main": "libs/redx-core/src/index.ts",
+          "outputPath": "dist/libs/redx-core",
+          "tsConfig": "libs/redx-core/tsconfig.lib.json"
+        }
+      },
+      "lint": {
+        "executor": "@nx/eslint:lint",
+        "outputs": [
+          "{options.outputFile}"
+        ],
+        "options": {
+          "lintFilePatterns": [
+            "libs/redx-core/**/*.ts"
+          ]
+        }
+      },
+      "test": {
+        "executor": "@nx/vitest:test",
+        "outputs": [
+          "{options.reportsDirectory}"
+        ],
+        "options": {
+          "passWithNoTests": true,
+          "reportsDirectory": "coverage/redx-core",
+          "config": "libs/redx-core/vitest.config.ts",
+          "tsConfig": "libs/redx-core/tsconfig.lib.json"
+        }
+      }
+    },
+    "tags": []
+  }
+}

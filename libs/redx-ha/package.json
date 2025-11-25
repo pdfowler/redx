@@ -1,0 +1,47 @@
+{
+  "name": "@redxdev/ha",
+  "version": "0.0.0",
+  "private": true,
+  "nx": {
+    "name": "redx-ha",
+    "projectType": "library",
+    "sourceRoot": "libs/redx-ha/src",
+    "targets": {
+      "build": {
+        "executor": "@nx/js:tsc",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "options": {
+          "main": "libs/redx-ha/src/index.ts",
+          "outputPath": "dist/libs/redx-ha",
+          "tsConfig": "libs/redx-ha/tsconfig.lib.json"
+        }
+      },
+      "lint": {
+        "executor": "@nx/eslint:lint",
+        "outputs": [
+          "{options.outputFile}"
+        ],
+        "options": {
+          "lintFilePatterns": [
+            "libs/redx-ha/**/*.ts"
+          ]
+        }
+      },
+      "test": {
+        "executor": "@nx/vitest:test",
+        "outputs": [
+          "{options.reportsDirectory}"
+        ],
+        "options": {
+          "passWithNoTests": true,
+          "reportsDirectory": "coverage/redx-ha",
+          "config": "libs/redx-ha/vitest.config.ts",
+          "tsConfig": "libs/redx-ha/tsconfig.lib.json"
+        }
+      }
+    },
+    "tags": []
+  }
+}
