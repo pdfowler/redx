@@ -1,8 +1,8 @@
 import { DynamicModule, Module, Provider } from '@nestjs/common';
 
-import type { AutomationClass } from '../metadata/automation.metadata';
-import { AutomationRunner, REDX_AUTOMATION_CLASSES } from './automation-runner';
-import { RedxLogger } from './logger';
+import type { AutomationClass } from '../metadata/automation.metadata.js';
+import { AutomationRunner, REDX_AUTOMATION_CLASSES } from './automation-runner.js';
+import { RedxLogger } from './logger.js';
 
 // NestJS modules are intentionally static containers.
 @Module({})

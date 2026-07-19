@@ -1,12 +1,14 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "CommonJS",
-    "moduleResolution": "Node",
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "moduleDetection": "force",
     "baseUrl": ".",
     "paths": {
       "@redxdev/core": ["libs/redx-core/src/index.ts"],
-      "@redxdev/ha": ["libs/redx-ha/src/index.ts"]
+      "@redxdev/ha": ["libs/redx-ha/src/index.ts"],
+      "@redxdev/presence-lighting": ["libs/redx-presence-lighting/src/index.ts"]
     },
     "esModuleInterop": true,
     "experimentalDecorators": true,

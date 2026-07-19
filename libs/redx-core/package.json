@@ -2,6 +2,9 @@
   "name": "@redxdev/core",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
   "nx": {
     "name": "redx-core",
     "projectType": "library",

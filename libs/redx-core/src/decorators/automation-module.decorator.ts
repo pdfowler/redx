@@ -6,10 +6,8 @@ export interface AutomationModuleOptions {
   name?: string;
 }
 
-type AutomationClass = abstract new (...args: never[]) => object;
-
 export function AutomationModule(options: AutomationModuleOptions = {}): ClassDecorator {
-  return (target: AutomationClass) => {
+  return (target) => {
     Reflect.defineMetadata(AUTOMATION_MODULE_METADATA, options, target);
   };
 }

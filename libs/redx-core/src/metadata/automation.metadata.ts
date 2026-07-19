@@ -5,22 +5,24 @@ import type { Type } from '@nestjs/common';
 import {
   AUTOMATION_MODULE_METADATA,
   type AutomationModuleOptions,
-} from '../decorators/automation-module.decorator';
-import { ON_EVENT_METADATA, type OnEventHandlerMetadata } from '../decorators/on-event.decorator';
+} from '../decorators/automation-module.decorator.js';
+import {
+  ON_EVENT_METADATA,
+  type OnEventHandlerMetadata,
+} from '../decorators/on-event.decorator.js';
 import {
   ON_INTERVAL_METADATA,
   type OnIntervalHandlerMetadata,
-} from '../decorators/on-interval.decorator';
-import { ON_STATE_METADATA, type OnStateHandlerMetadata } from '../decorators/on-state.decorator';
+} from '../decorators/on-interval.decorator.js';
+import {
+  ON_STATE_METADATA,
+  type OnStateHandlerMetadata,
+} from '../decorators/on-state.decorator.js';
 
-export interface AutomationInstance {
-  [method: string]: (...args: unknown[]) => unknown;
-}
+export type AutomationClass<TInstance extends object = object> = Type<TInstance>;
 
-export type AutomationClass<T extends AutomationInstance = AutomationInstance> = Type<T>;
-
-export interface AutomationMetadata<T extends AutomationInstance = AutomationInstance> {
-  target: AutomationClass<T>;
+export interface AutomationMetadata<TInstance extends object = object> {
+  target: AutomationClass<TInstance>;
   moduleOptions: AutomationModuleOptions;
   stateHandlers: OnStateHandlerMetadata[];
   eventHandlers: OnEventHandlerMetadata[];
@@ -31,11 +33,10 @@ function readMetadata<T>(key: symbol, receiver: object, fallback: T): T {
   return (Reflect.getMetadata(key, receiver) as T | undefined) ?? fallback;
 }
 
-export function extractAutomationMetadata<T extends AutomationInstance>(
-  target: AutomationClass<T>,
-): AutomationMetadata<T> {
-  const proto: AutomationInstance = (target as unknown as { prototype: AutomationInstance })
-    .prototype;
+export function extractAutomationMetadata<TInstance extends object>(
+  target: AutomationClass<TInstance>,
+): AutomationMetadata<TInstance> {
+  const proto = (target as { prototype: object }).prototype;
 
   const moduleOptions = readMetadata<AutomationModuleOptions>(
     AUTOMATION_MODULE_METADATA,

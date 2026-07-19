@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   AUTOMATION_MODULE_METADATA,
   AutomationModule,
-} from '../decorators/automation-module.decorator';
-import { OnEvent } from '../decorators/on-event.decorator';
-import { OnInterval } from '../decorators/on-interval.decorator';
-import { OnState } from '../decorators/on-state.decorator';
-import { extractAutomationMetadata } from './automation.metadata';
+} from '../decorators/automation-module.decorator.js';
+import { OnEvent } from '../decorators/on-event.decorator.js';
+import { OnInterval } from '../decorators/on-interval.decorator.js';
+import { OnState } from '../decorators/on-state.decorator.js';
+import { extractAutomationMetadata } from './automation.metadata.js';
 
 @AutomationModule({ name: 'TestModule' })
 class TestAutomation {

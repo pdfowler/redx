@@ -1,0 +1,7 @@
+.git
+.nx
+dist
+coverage
+node_modules
+.codex
+apps/presence-lighting-service/presence-lighting.config.local.json

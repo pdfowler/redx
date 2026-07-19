@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
-import { EntityStateService } from './entity-state.service';
-import { HaService } from './ha.service';
+import { EntityStateService } from './entity-state.service.js';
+import { HaService } from './ha.service.js';
 
 @Module({
   providers: [EntityStateService, HaService],

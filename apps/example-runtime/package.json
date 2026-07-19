@@ -2,6 +2,11 @@
   "name": "example-runtime",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
+  "dependencies": {
+    "@redxdev/core": "workspace:*",
+    "@redxdev/ha": "workspace:*"
+  },
   "nx": {
     "name": "example-runtime",
     "projectType": "application",
@@ -42,12 +47,13 @@
         }
       },
       "serve": {
-        "executor": "nx:run-commands",
-        "dependsOn": [
-          "build"
-        ],
+        "executor": "@nx/js:node",
         "options": {
-          "command": "node dist/apps/example-runtime/main.js"
+          "buildTarget": "example-runtime:build",
+          "buildTargetOptions": {
+            "watch": true
+          },
+          "watch": true
         }
       }
     },

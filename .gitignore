@@ -13,3 +13,7 @@ yarn-error.log*
 
 # OS artifacts
 .DS_Store
+.codex/*
+
+# Local Home Assistant credentials and deployed lighting-policy configuration
+apps/presence-lighting-service/presence-lighting.config.local.json

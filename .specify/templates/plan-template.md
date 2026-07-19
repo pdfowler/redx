@@ -32,7 +32,8 @@
 _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 1. **TypeScript-Native DX** – Confirm all planned work lives in TypeScript (Node.js 24+, pnpm, shared
-   `tsconfig.base.json`) with strict compiler settings. If not, record the exception and RFC reference.
+   NodeNext/ESM `tsconfig.base.json`) with strict compiler settings. If not, record the exception and RFC
+   reference.
 2. **Automation as Libraries** – Identify which Nx libraries will host the change and how they remain
    publishable before touching any app entry point. Document why new libraries are required (or why
    existing ones suffice).

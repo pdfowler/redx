@@ -1,0 +1,44 @@
+{
+  "listenPort": 8787,
+  "snapshotPath": "/var/lib/redx/presence-lighting.snapshot.json",
+  "ha": {
+    "websocketUrl": "wss://home-assistant.example.test/api/websocket",
+    "token": "$ENV:REDX_HA_TOKEN",
+    "roomBindings": [
+      {
+        "roomId": "hallway",
+        "occupancyEntityId": "binary_sensor.example_hallway_occupied",
+        "controlledEntityIds": ["light.example_hallway_main"]
+      }
+    ],
+    "routes": {
+      "hallway-main": {
+        "normal": {
+          "domain": "light",
+          "service": "turn_on",
+          "target": { "entity_id": "light.example_hallway_main" }
+        },
+        "grace": {
+          "domain": "light",
+          "service": "turn_on",
+          "target": { "entity_id": "light.example_hallway_main" },
+          "data": { "brightness_pct": 20 }
+        },
+        "off": {
+          "domain": "light",
+          "service": "turn_off",
+          "target": { "entity_id": "light.example_hallway_main" },
+          "data": { "transition": 30 }
+        }
+      }
+    }
+  },
+  "rooms": [
+    {
+      "roomId": "hallway",
+      "outputId": "hallway-main",
+      "gracePeriodMs": 120000,
+      "intents": ["normal", "grace", "off"]
+    }
+  ]
+}

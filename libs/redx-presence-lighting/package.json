@@ -1,0 +1,48 @@
+{
+  "name": "@redxdev/presence-lighting",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "nx": {
+    "name": "redx-presence-lighting",
+    "projectType": "library",
+    "sourceRoot": "libs/redx-presence-lighting/src",
+    "targets": {
+      "build": {
+        "executor": "@nx/js:tsc",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "options": {
+          "main": "libs/redx-presence-lighting/src/index.ts",
+          "outputPath": "dist/libs/redx-presence-lighting",
+          "tsConfig": "libs/redx-presence-lighting/tsconfig.lib.json"
+        }
+      },
+      "lint": {
+        "executor": "@nx/eslint:lint",
+        "outputs": [
+          "{options.outputFile}"
+        ],
+        "options": {
+          "lintFilePatterns": [
+            "libs/redx-presence-lighting/**/*.ts"
+          ]
+        }
+      },
+      "test": {
+        "executor": "@nx/vitest:test",
+        "outputs": [
+          "{options.reportsDirectory}"
+        ],
+        "options": {
+          "config": "libs/redx-presence-lighting/vitest.config.ts",
+          "tsConfig": "libs/redx-presence-lighting/tsconfig.lib.json",
+          "reportsDirectory": "coverage/redx-presence-lighting"
+        }
+      }
+    }
+  }
+}

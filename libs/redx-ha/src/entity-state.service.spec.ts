@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { EntityStateService } from './entity-state.service';
+import { EntityStateService } from './entity-state.service.js';
 
 describe('EntityStateService', () => {
   it('stores and retrieves entity state', () => {

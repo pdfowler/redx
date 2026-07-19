@@ -1,7 +1,6 @@
 import 'reflect-metadata';
 
-import type { Type } from '@nestjs/common';
-import type { INestApplicationContext } from '@nestjs/core';
+import type { INestApplicationContext, Type } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
 export async function bootstrapRedx(appModule: Type): Promise<INestApplicationContext> {

@@ -1,0 +1,53 @@
+{
+  "name": "presence-lighting-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@redxdev/ha": "workspace:*",
+    "@redxdev/presence-lighting": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1"
+  },
+  "nx": {
+    "name": "presence-lighting-service",
+    "projectType": "application",
+    "sourceRoot": "apps/presence-lighting-service/src",
+    "targets": {
+      "build": {
+        "executor": "@nx/js:tsc",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "options": {
+          "main": "apps/presence-lighting-service/src/main.ts",
+          "outputPath": "dist/apps/presence-lighting-service",
+          "tsConfig": "apps/presence-lighting-service/tsconfig.app.json"
+        }
+      },
+      "lint": {
+        "executor": "@nx/eslint:lint",
+        "outputs": [
+          "{options.outputFile}"
+        ],
+        "options": {
+          "lintFilePatterns": [
+            "apps/presence-lighting-service/**/*.ts"
+          ]
+        }
+      },
+      "test": {
+        "executor": "@nx/vitest:test",
+        "outputs": [
+          "{options.reportsDirectory}"
+        ],
+        "options": {
+          "config": "apps/presence-lighting-service/vitest.config.ts",
+          "tsConfig": "apps/presence-lighting-service/tsconfig.app.json",
+          "reportsDirectory": "coverage/presence-lighting-service"
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { RedxModule } from '@redxdev/core';
 import { HaModule } from '@redxdev/ha';
 
-import { ExampleAutomation } from './automations/example.automation';
+import { ExampleAutomation } from './automations/example.automation.js';
 
 @Module({
   imports: [HaModule, RedxModule.register([ExampleAutomation])],

@@ -2,11 +2,10 @@ import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 import {
   AutomationClass,
-  AutomationInstance,
   AutomationMetadata,
   extractAutomationMetadata,
-} from '../metadata/automation.metadata';
-import { RedxLogger } from './logger';
+} from '../metadata/automation.metadata.js';
+import { RedxLogger } from './logger.js';
 
 export const REDX_AUTOMATION_CLASSES = 'REDX_AUTOMATION_CLASSES';
 
@@ -120,12 +119,9 @@ export class AutomationRunner implements OnApplicationBootstrap {
     }
   }
 
-  private getHandler(
-    instance: AutomationInstance,
-    method: string,
-  ): ((...args: unknown[]) => unknown) | null {
-    const candidate = instance[method];
-    if (typeof candidate === 'function') {
+  private getHandler(instance: object, method: string): ((...args: unknown[]) => unknown) | null {
+    const candidate = (instance as Record<string, unknown>)[method];
+    if (this.isHandler(candidate)) {
       return candidate;
     }
 
@@ -133,6 +129,10 @@ export class AutomationRunner implements OnApplicationBootstrap {
       `[ReDx] Skipping handler ${method} on ${instance.constructor.name} because it is not a function`,
     );
     return null;
+  }
+
+  private isHandler(candidate: unknown): candidate is (...args: unknown[]) => unknown {
+    return typeof candidate === 'function';
   }
 
   private toError(err: unknown): Error {

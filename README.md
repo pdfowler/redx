@@ -72,16 +72,16 @@ TypeBox schema generator + fully typed entity tree creation.
 
 # 🚀 Getting Started
 
-Clone the repo and install dependencies:
+Clone the repo and install dependencies (this workspace is pnpm-managed):
 
 ```sh
-npm install
+pnpm install
 ```
 
 Run the example:
 
 ```sh
-npm run start:example
+pnpm start:example
 ```
 
 You should see periodic interval logs and automation bootstrap messages.

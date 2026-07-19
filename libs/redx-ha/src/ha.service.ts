@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import type { EntityState } from './entity-state.service';
-import { EntityStateService } from './entity-state.service';
+import type { EntityState } from './entity-state.service.js';
+import { EntityStateService } from './entity-state.service.js';
 
 /**
  * Placeholder Home Assistant service.
