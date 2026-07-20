@@ -150,6 +150,13 @@ describe('HaWebSocketPolicyBridge', () => {
           roomId: 'kitchen',
           occupancyEntityId: 'binary_sensor.kitchen_occupied',
           controlledEntityIds: ['light.kitchen_main'],
+          timeProfile: {
+            timeZone: 'America/Los_Angeles',
+            modes: {
+              normal: [{ start: '00:00', end: '23:59', brightnessPct: 30 }],
+            },
+            fallback: { brightnessPct: 30 },
+          },
         },
       ],
       routes: {
@@ -219,7 +226,7 @@ describe('HaWebSocketPolicyBridge', () => {
         type: 'call_service',
         domain: 'light',
         service: 'turn_on',
-        service_data: undefined,
+        service_data: { brightness_pct: 30 },
         target: { entity_id: 'light.kitchen_main' },
       });
     });
@@ -370,7 +377,7 @@ describe('HaWebSocketPolicyBridge', () => {
     });
   });
 
-  it('applies a normal arrival profile per target capability and leaves a no-lighting interval alone', async () => {
+  it('applies a normal arrival profile per target capability', async () => {
     const socket = new FakeSocket();
     const policy = new RoomLightingPolicy([
       {
@@ -459,5 +466,88 @@ describe('HaWebSocketPolicyBridge', () => {
         target: { entity_id: 'light.kitchen_ambient' },
       });
     });
+  });
+
+  it('does not call Home Assistant during a profile no-lighting interval', async () => {
+    const socket = new FakeSocket();
+    const policy = new RoomLightingPolicy([
+      {
+        roomId: 'kitchen',
+        outputId: 'kitchen-ambient',
+        gracePeriodMs: 60_000,
+        intents: ['normal', 'grace', 'off'],
+      },
+    ]);
+    const sink = new DeferredSink();
+    const runtime = new RoomLightingPolicyRuntime(policy, sink);
+    const bridge = new HaWebSocketPolicyBridge({
+      url: 'ws://ha/api/websocket',
+      token: 'token',
+      runtime,
+      now: () => Date.UTC(2026, 6, 21, 9, 30),
+      webSocketFactory: () => socket,
+      rooms: [
+        {
+          roomId: 'kitchen',
+          occupancyEntityId: 'binary_sensor.kitchen_occupied',
+          controlledEntityIds: ['light.kitchen_ambient'],
+          timeProfile: {
+            timeZone: 'America/Los_Angeles',
+            modes: { normal: [{ start: '21:00', end: '05:00', noLighting: true }] },
+            fallback: { noLighting: true },
+          },
+        },
+      ],
+      routes: {
+        'kitchen-ambient': {
+          normal: {
+            domain: 'light',
+            service: 'turn_on',
+            target: { entity_id: 'light.kitchen_ambient' },
+          },
+          grace: {
+            domain: 'light',
+            service: 'turn_on',
+            target: { entity_id: 'light.kitchen_ambient' },
+          },
+          off: {
+            domain: 'light',
+            service: 'turn_off',
+            target: { entity_id: 'light.kitchen_ambient' },
+          },
+        },
+      },
+    });
+    sink.delegate = bridge;
+    bridge.start();
+    socket.emit({ type: 'auth_required' });
+    socket.emit({ type: 'auth_ok' });
+    await vi.waitFor(() => {
+      expect(socket.sent).toContainEqual({ id: 1, type: 'get_states' });
+    });
+    socket.emit({
+      id: 1,
+      type: 'result',
+      success: true,
+      result: [
+        { entity_id: 'binary_sensor.kitchen_occupied', state: 'on' },
+        {
+          entity_id: 'light.kitchen_ambient',
+          state: 'off',
+          attributes: { supported_color_modes: ['brightness'] },
+        },
+      ],
+    });
+    await vi.waitFor(() => {
+      expect(socket.sent).toContainEqual({
+        id: 2,
+        type: 'subscribe_trigger',
+        trigger: {
+          platform: 'state',
+          entity_id: ['binary_sensor.kitchen_occupied', 'light.kitchen_ambient'],
+        },
+      });
+    });
+    expect(socket.sent.some((message) => message.type === 'call_service')).toBe(false);
   });
 });
