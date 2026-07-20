@@ -369,4 +369,95 @@ describe('HaWebSocketPolicyBridge', () => {
       });
     });
   });
+
+  it('applies a normal arrival profile per target capability and leaves a no-lighting interval alone', async () => {
+    const socket = new FakeSocket();
+    const policy = new RoomLightingPolicy([
+      {
+        roomId: 'kitchen',
+        outputId: 'kitchen-ambient',
+        gracePeriodMs: 60_000,
+        intents: ['normal', 'grace', 'off'],
+      },
+    ]);
+    const sink = new DeferredSink();
+    const runtime = new RoomLightingPolicyRuntime(policy, sink);
+    const bridge = new HaWebSocketPolicyBridge({
+      url: 'ws://ha/api/websocket',
+      token: 'token',
+      runtime,
+      now: () => Date.UTC(2026, 6, 21, 1, 30),
+      webSocketFactory: () => socket,
+      rooms: [
+        {
+          roomId: 'kitchen',
+          occupancyEntityId: 'binary_sensor.kitchen_occupied',
+          controlledEntityIds: ['light.kitchen_ambient'],
+          timeProfile: {
+            timeZone: 'America/Los_Angeles',
+            modeEntityId: 'input_select.redx_lighting_mode',
+            modes: {
+              normal: [
+                { start: '17:00', end: '21:00', brightnessPct: 30, colorTempKelvin: 2700 },
+                { start: '21:00', end: '05:00', noLighting: true },
+              ],
+              hosting: [{ start: '17:00', end: '23:30', brightnessPct: 55 }],
+            },
+            fallback: { noLighting: true },
+          },
+        },
+      ],
+      routes: {
+        'kitchen-ambient': {
+          normal: {
+            domain: 'light',
+            service: 'turn_on',
+            target: { entity_id: 'light.kitchen_ambient' },
+            data: { transition: 3 },
+          },
+          grace: {
+            domain: 'light',
+            service: 'turn_on',
+            target: { entity_id: 'light.kitchen_ambient' },
+          },
+          off: {
+            domain: 'light',
+            service: 'turn_off',
+            target: { entity_id: 'light.kitchen_ambient' },
+          },
+        },
+      },
+    });
+    sink.delegate = bridge;
+    bridge.start();
+    socket.emit({ type: 'auth_required' });
+    socket.emit({ type: 'auth_ok' });
+    await vi.waitFor(() => {
+      expect(socket.sent).toContainEqual({ id: 1, type: 'get_states' });
+    });
+    socket.emit({
+      id: 1,
+      type: 'result',
+      success: true,
+      result: [
+        { entity_id: 'binary_sensor.kitchen_occupied', state: 'on' },
+        { entity_id: 'input_select.redx_lighting_mode', state: 'hosting' },
+        {
+          entity_id: 'light.kitchen_ambient',
+          state: 'off',
+          attributes: { supported_color_modes: ['brightness'] },
+        },
+      ],
+    });
+    await vi.waitFor(() => {
+      expect(socket.sent).toContainEqual({
+        id: 2,
+        type: 'call_service',
+        domain: 'light',
+        service: 'turn_on',
+        service_data: { transition: 3, brightness_pct: 55 },
+        target: { entity_id: 'light.kitchen_ambient' },
+      });
+    });
+  });
 });

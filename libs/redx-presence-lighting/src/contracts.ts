@@ -83,3 +83,50 @@ export interface CommandDeliveryTrace {
 export interface LightingCommandSink {
   execute(command: LightingCommand): Promise<CommandDelivery>;
 }
+
+/** A locally evaluated lighting baseline for one part of the day. */
+export interface TimeProfileBaseline {
+  brightnessPct?: number;
+  colorTempKelvin?: number;
+  noLighting?: true;
+}
+
+export interface TimeProfileRange extends TimeProfileBaseline {
+  start: string;
+  end: string;
+}
+
+export interface TimeProfile {
+  modes: Readonly<Partial<Record<string, readonly TimeProfileRange[]>>>;
+  fallback: TimeProfileBaseline;
+}
+
+export interface TimeProfileTargetCapabilities {
+  supportsBrightness: boolean;
+  supportsColorTempKelvin: boolean;
+}
+
+export interface TimeProfileRequest {
+  at: Date;
+  timeZone: string;
+  /** An absent mode intentionally selects the profile's normal mode. */
+  mode?: string;
+  capabilities?: TimeProfileTargetCapabilities;
+}
+
+export interface TimeProfileExplanation {
+  requestedMode?: string;
+  selectedMode: string;
+  source: 'range' | 'fallback';
+  localTime: string;
+  range?: Readonly<Pick<TimeProfileRange, 'start' | 'end'>>;
+  omittedAttributes: readonly ('brightness_pct' | 'color_temp_kelvin')[];
+}
+
+export type TimeProfileResolution =
+  | {
+      kind: 'baseline';
+      attributes: Readonly<{ brightness_pct?: number; color_temp_kelvin?: number }>;
+      explanation: TimeProfileExplanation;
+    }
+  | { kind: 'no_lighting'; explanation: TimeProfileExplanation };

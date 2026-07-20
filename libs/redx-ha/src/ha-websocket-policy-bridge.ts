@@ -4,7 +4,10 @@ import type {
   LightingCommandSink,
   RoomLightingPolicyRuntime,
   RoomPolicyEvent,
+  TimeProfile,
+  TimeProfileTargetCapabilities,
 } from '@redxdev/presence-lighting';
+import { TimeProfileProvider } from '@redxdev/presence-lighting';
 
 import type { HaLightingRoutes, HaServiceRoute } from './ha-lighting-command-sink.js';
 
@@ -23,6 +26,13 @@ export interface HaWebSocketRoomBinding {
   controlledEntityIds: readonly string[];
   /** Optional HA binary sensor that permits automatic arrival lighting for this room. */
   autoOnEligibilityEntityId?: string;
+  /** Optional deterministic baseline for normal automatic-arrival lighting. */
+  timeProfile?: HaTimeProfileBinding;
+}
+
+export interface HaTimeProfileBinding extends TimeProfile {
+  timeZone: string;
+  modeEntityId?: string;
 }
 
 export interface HaWebSocketPolicyBridgeOptions {
@@ -53,8 +63,11 @@ export class HaWebSocketPolicyBridge implements LightingCommandSink {
   private readonly occupancyByEntity = new Map<string, HaWebSocketRoomBinding>();
   private readonly controlledByEntity = new Map<string, HaWebSocketRoomBinding>();
   private readonly eligibilityByEntity = new Map<string, HaWebSocketRoomBinding>();
+  private readonly modeByEntity = new Map<string, HaWebSocketRoomBinding>();
   private readonly occupancyStateByRoom = new Map<string, boolean>();
   private readonly eligibleByRoom = new Map<string, boolean>();
+  private readonly modeByRoom = new Map<string, string | undefined>();
+  private readonly profilesByRoom = new Map<string, TimeProfileProvider>();
   private readonly currentStateByEntity = new Map<string, HaEntityState>();
   private readonly restorationByRoom = new Map<string, readonly HaEntityState[]>();
   private readonly pending = new Map<
@@ -79,6 +92,11 @@ export class HaWebSocketPolicyBridge implements LightingCommandSink {
       this.eligibleByRoom.set(room.roomId, room.autoOnEligibilityEntityId === undefined);
       if (room.autoOnEligibilityEntityId !== undefined)
         this.eligibilityByEntity.set(room.autoOnEligibilityEntityId, room);
+      if (room.timeProfile !== undefined) {
+        this.profilesByRoom.set(room.roomId, new TimeProfileProvider(room.timeProfile));
+        if (room.timeProfile.modeEntityId !== undefined)
+          this.modeByEntity.set(room.timeProfile.modeEntityId, room);
+      }
       for (const entityId of room.controlledEntityIds) this.controlledByEntity.set(entityId, room);
     }
   }
@@ -108,6 +126,7 @@ export class HaWebSocketPolicyBridge implements LightingCommandSink {
         commandId: command.commandId,
         error: `No HA route for ${command.outputId}:${command.intent}`,
       };
+    if (command.intent === 'normal') return this.executeNormalRoute(command, route);
     try {
       const targets = entityIds(route.target);
       const until = this.now() + 5_000;
@@ -182,7 +201,8 @@ export class HaWebSocketPolicyBridge implements LightingCommandSink {
   private async reconcileAndSubscribe(): Promise<void> {
     const states = await this.request({ type: 'get_states' });
     if (states.success && Array.isArray(states.result)) {
-      for (const state of states.result) await this.reconcileState(state);
+      for (const state of states.result) await this.reconcileState(state, false);
+      for (const state of states.result) await this.reconcileState(state, true);
     }
     await this.request({
       type: 'subscribe_trigger',
@@ -192,12 +212,13 @@ export class HaWebSocketPolicyBridge implements LightingCommandSink {
           ...this.occupancyByEntity.keys(),
           ...this.controlledByEntity.keys(),
           ...this.eligibilityByEntity.keys(),
+          ...this.modeByEntity.keys(),
         ],
       },
     });
   }
 
-  private async reconcileState(state: unknown): Promise<void> {
+  private async reconcileState(state: unknown, processOccupancy: boolean): Promise<void> {
     if (typeof state !== 'object' || state === null) return;
     const value = state as { entity_id?: unknown; state?: unknown; attributes?: unknown };
     if (typeof value.entity_id !== 'string') return;
@@ -207,14 +228,17 @@ export class HaWebSocketPolicyBridge implements LightingCommandSink {
     const room = this.occupancyByEntity.get(current.entity_id);
     if (room !== undefined) {
       this.occupancyStateByRoom.set(room.roomId, current.state === 'on');
-      await this.processOccupancy(room);
+      if (processOccupancy) await this.processOccupancy(room);
       return;
     }
     const eligibilityRoom = this.eligibilityByEntity.get(current.entity_id);
     if (eligibilityRoom !== undefined) {
       this.eligibleByRoom.set(eligibilityRoom.roomId, current.state === 'on');
-      await this.processOccupancy(eligibilityRoom);
+      if (processOccupancy) await this.processOccupancy(eligibilityRoom);
+      return;
     }
+    const modeRoom = this.modeByEntity.get(current.entity_id);
+    if (modeRoom !== undefined) this.rememberMode(modeRoom, current.state);
   }
 
   private async handleTrigger(message: HaMessage): Promise<void> {
@@ -235,6 +259,11 @@ export class HaWebSocketPolicyBridge implements LightingCommandSink {
     if (eligibilityRoom !== undefined) {
       this.eligibleByRoom.set(eligibilityRoom.roomId, nextState === 'on');
       await this.processOccupancy(eligibilityRoom);
+      return;
+    }
+    const modeRoom = this.modeByEntity.get(entityId);
+    if (modeRoom !== undefined) {
+      this.rememberMode(modeRoom, nextState);
       return;
     }
     const controlledRoom = this.controlledByEntity.get(entityId);
@@ -260,6 +289,86 @@ export class HaWebSocketPolicyBridge implements LightingCommandSink {
   private rememberState(state: HaEntityState): void {
     if (this.controlledByEntity.has(state.entity_id))
       this.currentStateByEntity.set(state.entity_id, state);
+  }
+
+  private rememberMode(room: HaWebSocketRoomBinding, state: string): void {
+    this.modeByRoom.set(
+      room.roomId,
+      state === 'unavailable' || state === 'unknown' ? undefined : state,
+    );
+  }
+
+  private async executeNormalRoute(
+    command: LightingCommand,
+    route: HaServiceRoute,
+  ): Promise<CommandDelivery> {
+    const profile = this.profilesByRoom.get(command.roomId);
+    if (profile === undefined) return this.executeRoute(command.commandId, route);
+    const targets = entityIds(route.target);
+    if (targets.length === 0) return this.executeRoute(command.commandId, route);
+    try {
+      for (const entityId of targets) {
+        const resolution = profile.resolve({
+          at: new Date(command.at),
+          timeZone: this.requireRoom(command.roomId).timeProfile?.timeZone ?? 'UTC',
+          mode: this.modeByRoom.get(command.roomId),
+          capabilities: this.capabilitiesFor(entityId),
+        });
+        console.info(
+          JSON.stringify({
+            event: 'time_profile_resolved',
+            roomId: command.roomId,
+            entityId,
+            ...resolution.explanation,
+            kind: resolution.kind,
+          }),
+        );
+        if (resolution.kind === 'no_lighting') continue;
+        const data = { ...(route.data ?? {}) } as Record<string, unknown>;
+        delete data.brightness_pct;
+        delete data.brightness;
+        delete data.color_temp;
+        delete data.color_temp_kelvin;
+        Object.assign(data, resolution.attributes);
+        this.suppressManualUntil.set(entityId, this.now() + 5_000);
+        const response = await this.request({
+          type: 'call_service',
+          domain: route.domain,
+          service: route.service,
+          service_data: data,
+          target: { entity_id: entityId },
+        });
+        if (!response.success)
+          return {
+            outcome: 'failed',
+            commandId: command.commandId,
+            error: response.error?.message ?? 'HA service call failed',
+          };
+      }
+      return { outcome: 'succeeded', commandId: command.commandId };
+    } catch (error) {
+      return {
+        outcome: 'failed',
+        commandId: command.commandId,
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+  }
+
+  private requireRoom(roomId: string): HaWebSocketRoomBinding {
+    const room = this.options.rooms.find((candidate) => candidate.roomId === roomId);
+    if (room === undefined) throw new Error(`No HA room binding for ${roomId}`);
+    return room;
+  }
+
+  private capabilitiesFor(entityId: string): TimeProfileTargetCapabilities {
+    const modes = this.currentStateByEntity.get(entityId)?.attributes.supported_color_modes;
+    if (!Array.isArray(modes)) return { supportsBrightness: true, supportsColorTempKelvin: false };
+    const supported = modes.filter((mode): mode is string => typeof mode === 'string');
+    return {
+      supportsBrightness: supported.includes('brightness'),
+      supportsColorTempKelvin: supported.includes('color_temp'),
+    };
   }
 
   private captureRestoration(roomId: string): void {
