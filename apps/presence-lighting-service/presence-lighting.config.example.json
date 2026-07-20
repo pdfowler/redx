@@ -8,7 +8,20 @@
       {
         "roomId": "hallway",
         "occupancyEntityId": "binary_sensor.example_hallway_occupied",
-        "controlledEntityIds": ["light.example_hallway_main"]
+        "controlledEntityIds": ["light.example_hallway_main"],
+        "timeProfile": {
+          "timeZone": "America/Los_Angeles",
+          "modeEntityId": "input_select.redx_lighting_mode",
+          "modes": {
+            "normal": [
+              { "start": "05:00", "end": "17:00", "noLighting": true },
+              { "start": "17:00", "end": "21:00", "brightnessPct": 30 },
+              { "start": "21:00", "end": "05:00", "noLighting": true }
+            ],
+            "hosting": [{ "start": "17:00", "end": "23:30", "brightnessPct": 55 }]
+          },
+          "fallback": { "noLighting": true }
+        }
       }
     ],
     "routes": {
