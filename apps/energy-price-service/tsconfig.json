@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/energy-price",
+    "rootDir": "../..",
+    "declaration": false
+  },
+  "include": [
+    "src/**/*.ts",
+    "../../libs/redx-energy/src/price-baseline.ts",
+    "../../libs/redx-energy/src/load-policy.ts",
+    "../../libs/redx-energy/src/source-schedule.ts"
+  ],
+  "exclude": ["src/**/*.spec.ts"]
+}
