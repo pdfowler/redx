@@ -1,0 +1,59 @@
+{
+  "name": "@redxdev/energy",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "nx": {
+    "name": "redx-energy",
+    "projectType": "library",
+    "sourceRoot": "libs/redx-energy/src",
+    "targets": {
+      "build": {
+        "executor": "@nx/js:tsc",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "options": {
+          "main": "libs/redx-energy/src/index.ts",
+          "outputPath": "dist/libs/redx-energy",
+          "tsConfig": "libs/redx-energy/tsconfig.lib.json",
+          "assets": [
+            "libs/redx-energy/README.md",
+            "LICENSE"
+          ]
+        }
+      },
+      "lint": {
+        "executor": "@nx/eslint:lint",
+        "options": {
+          "lintFilePatterns": [
+            "libs/redx-energy/**/*.ts"
+          ]
+        }
+      },
+      "test": {
+        "executor": "@nx/vitest:test",
+        "options": {
+          "config": "libs/redx-energy/vitest.config.ts",
+          "tsConfig": "libs/redx-energy/tsconfig.lib.json"
+        }
+      }
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}

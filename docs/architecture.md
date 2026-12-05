@@ -50,6 +50,10 @@ Responsibilities:
 - Service calls via HaService
 - Dispatching into AutomationRunner
 
+### @redxdev/energy (optional)
+
+A deterministic, provider-independent price-analysis library. Applications supply timestamped price observations; the library does not connect to Home Assistant, read secrets, schedule polling, or control devices. A separate optional HA service adapts recorder history and MQTT discovery, with load-control actions configured explicitly by the operator.
+
 ### @redxdev/codegen (future)
 
 Responsibilities:

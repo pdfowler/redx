@@ -97,6 +97,8 @@ importers:
         specifier: ^2.1.4
         version: 2.1.9(@types/node@24.10.1)
 
+  apps/energy-price-service: {}
+
   apps/example-runtime:
     dependencies:
       '@redxdev/core':
@@ -120,6 +122,8 @@ importers:
         version: 24.10.1
 
   libs/redx-core: {}
+
+  libs/redx-energy: {}
 
   libs/redx-ha:
     dependencies:

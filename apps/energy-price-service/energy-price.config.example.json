@@ -1,0 +1,14 @@
+{
+  "haUrl": "http://homeassistant.local:8123",
+  "sourceEntityId": "sensor.electricity_price",
+  "instanceId": "redx_energy_price",
+  "name": "Electricity Price",
+  "mode": "recurring",
+  "windowHours": 24,
+  "quantile": 0.2,
+  "minCoverage": 0.95,
+  "pollSeconds": 60,
+  "maxSourceAgeSeconds": 86400,
+  "thresholdPercent": 0,
+  "actions": { "above": [], "baseline": [] }
+}

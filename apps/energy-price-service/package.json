@@ -1,0 +1,31 @@
+{
+  "name": "@redxdev/energy-price-service",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "name": "energy-price-service",
+    "projectType": "application",
+    "sourceRoot": "apps/energy-price-service/src",
+    "targets": {
+      "build": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "tsc -p apps/energy-price-service/tsconfig.json"
+        }
+      },
+      "test": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "vitest run apps/energy-price-service/src/*.spec.ts"
+        }
+      },
+      "lint": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "eslint apps/energy-price-service/src --ext .ts"
+        }
+      }
+    }
+  }
+}

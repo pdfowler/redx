@@ -46,6 +46,7 @@ ReDx is structured as a multi-package workspace:
 libs/
   redx-core/      → @redxdev/core
   redx-ha/        → @redxdev/ha
+  redx-energy/    → @redxdev/energy (optional)
   redx-codegen/   → (future)
   redx-addon/     → (future UI)
 apps/
@@ -63,6 +64,10 @@ The automation runtime, decorators, metadata extractor, and automation scheduler
 ## `@redxdev/ha`
 
 Home Assistant service layer, entity state store, and (future) WebSocket engine.
+
+## `@redxdev/energy` (optional)
+
+Provider-independent electricity price baselines and observed price levels, with no Home Assistant or runtime dependency. See the [energy library](libs/redx-energy/README.md) and the [optional HA service](apps/energy-price-service/README.md).
 
 ## `@redxdev/codegen` _(coming soon)_
 
